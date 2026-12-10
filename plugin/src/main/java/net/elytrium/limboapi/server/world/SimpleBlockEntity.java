@@ -23,6 +23,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import net.elytrium.limboapi.LimboAPI;
@@ -75,11 +76,11 @@ public class SimpleBlockEntity implements VirtualBlockEntity {
 
   @SuppressWarnings("unchecked")
   public static void init() {
-    Map<String, Map<String, String>> blockEntitiesMapping = GSON.fromJson(
+    LinkedHashMap<String, LinkedHashMap<String, String>> blockEntitiesMapping = GSON.fromJson(
         new InputStreamReader(
             Objects.requireNonNull(LimboAPI.class.getResourceAsStream("/mapping/blockentities_mapping.json")), StandardCharsets.UTF_8
         ),
-        Map.class
+        LinkedHashMap.class
     );
 
     blockEntitiesMapping.forEach((modernId, protocols) -> {
