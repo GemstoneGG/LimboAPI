@@ -34,23 +34,23 @@
 
 package net.elytrium.limboapi.injection.packet;
 
-import com.velocitypowered.natives.compression.VelocityCompressor;
-import com.velocitypowered.natives.util.MoreByteBufUtils;
 import com.velocitypowered.proxy.protocol.ProtocolUtils;
 import com.velocitypowered.proxy.protocol.netty.MinecraftCompressDecoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
+import io.papermc.crumple.CrumpleBuffers;
+import io.papermc.crumple.compression.CrumpleCompressor;
 import java.util.List;
 import net.elytrium.limboapi.Settings;
 
 public class MinecraftLimitedCompressDecoder extends MinecraftCompressDecoder implements LimboCompressDecoder {
 
   private final int threshold;
-  private final VelocityCompressor compressor;
+  private final CrumpleCompressor compressor;
 
   private int uncompressedCap = Settings.IMP.MAIN.MAX_PACKET_LENGTH_TO_SUPPRESS_IT;
 
-  public MinecraftLimitedCompressDecoder(int threshold, VelocityCompressor compressor) {
+  public MinecraftLimitedCompressDecoder(int threshold, CrumpleCompressor compressor) {
     super(threshold, compressor, ProtocolUtils.Direction.SERVERBOUND);
     this.threshold = threshold;
     this.compressor = compressor;
@@ -66,8 +66,8 @@ public class MinecraftLimitedCompressDecoder extends MinecraftCompressDecoder im
         ctx.close();
       } else {
         if (claimedUncompressedSize >= this.threshold && claimedUncompressedSize <= this.uncompressedCap) {
-          ByteBuf compatibleIn = MoreByteBufUtils.ensureCompatible(ctx.alloc(), this.compressor, in);
-          ByteBuf uncompressed = MoreByteBufUtils.preferredBuffer(ctx.alloc(), this.compressor, claimedUncompressedSize);
+          ByteBuf compatibleIn = CrumpleBuffers.ensureCompatible(ctx.alloc(), this.compressor, in);
+          ByteBuf uncompressed = CrumpleBuffers.preferredBuffer(ctx.alloc(), this.compressor, claimedUncompressedSize);
           try {
             this.compressor.inflate(compatibleIn, uncompressed, claimedUncompressedSize);
             out.add(uncompressed);
