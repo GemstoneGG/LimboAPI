@@ -28,8 +28,6 @@ import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
-import com.velocitypowered.natives.compression.VelocityCompressor;
-import com.velocitypowered.natives.util.Natives;
 import com.velocitypowered.proxy.VelocityServer;
 import com.velocitypowered.proxy.connection.MinecraftConnection;
 import com.velocitypowered.proxy.connection.MinecraftSessionHandler;
@@ -51,6 +49,8 @@ import io.netty.buffer.ByteBufAllocator;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
+import io.papermc.crumple.Crumple;
+import io.papermc.crumple.compression.CrumpleCompressor;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -512,7 +512,7 @@ public class LimboAPI implements LimboFactory {
       pipeline.addFirst(Connections.COMPRESSION_ENCODER, new ChannelOutboundHandlerAdapter());
     } else {
       int level = this.server.getConfiguration().getCompressionLevel();
-      VelocityCompressor compressor = Natives.compress.get().create(level);
+      CrumpleCompressor compressor = Crumple.compress().factory().create(level);
       pipeline.addBefore(Connections.MINECRAFT_ENCODER, Connections.COMPRESSION_ENCODER,
           new MinecraftCompressorAndLengthEncoder(threshold, compressor));
       pipeline.remove(Connections.FRAME_ENCODER);
@@ -535,7 +535,7 @@ public class LimboAPI implements LimboFactory {
       decoder = new MinecraftDiscardCompressDecoder();
     } else {
       int level = this.server.getConfiguration().getCompressionLevel();
-      VelocityCompressor compressor = Natives.compress.get().create(level);
+      CrumpleCompressor compressor = Crumple.compress().factory().create(level);
       decoder = new MinecraftLimitedCompressDecoder(threshold, compressor);
     }
 
@@ -555,7 +555,7 @@ public class LimboAPI implements LimboFactory {
     } else {
       int level = this.server.getConfiguration().getCompressionLevel();
       int compressionThreshold = this.server.getConfiguration().getCompressionThreshold();
-      VelocityCompressor compressor = Natives.compress.get().create(level);
+      CrumpleCompressor compressor = Crumple.compress().factory().create(level);
       if (!Settings.IMP.MAIN.COMPATIBILITY_MODE) {
         MinecraftCompressorAndLengthEncoder encoder = new MinecraftCompressorAndLengthEncoder(compressionThreshold, compressor);
         pipeline.remove(compressionHandler);

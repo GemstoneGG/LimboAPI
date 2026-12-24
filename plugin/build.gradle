@@ -24,11 +24,10 @@ dependencies() {
   implementation(libs.elytrium.commons.velocity)
   implementation(libs.elytrium.commons.kyori)
 
-  implementation(libs.elytrium.fastprepare)
   compileOnly(libs.minecraft.velocityctd.api)
   annotationProcessor(libs.minecraft.velocityctd.api)
   compileOnly(libs.minecraft.velocityctd.proxy)
-  compileOnly(libs.minecraft.velocityctd.native)
+  compileOnly(libs.tool.crumple)
 
   // Needs for some velocity methods.
   compileOnly(libs.tool.netty.codec)
